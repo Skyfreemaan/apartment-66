@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Квартира № 66 · 3D-прогулка</title><meta name="description" content="Виртуальная прогулка по квартире площадью 71,93 м². Свободное перемещение и семь рендеров интерьера."><meta property="og:title" content="Квартира № 66 · 3D-прогулка"><meta property="og:description" content="Виртуальная прогулка по квартире площадью 71,93 м². Свободное перемещение и семь рендеров интерьера."><meta property="og:image" content="https://skyfreemaan.github.io/apartment-66/assets/room-0.jpg"><link rel="icon" href="data:,"><link rel="preload" href="assets/illumination.bin" as="fetch" crossorigin><link rel="preload" href="assets/garden.jpg" as="image" crossorigin>
+<title>Квартира № 66 · 3D-прогулка</title><meta name="description" content="Виртуальная прогулка по квартире площадью 71,93 м². Свободное перемещение и семь рендеров интерьера."><meta property="og:title" content="Квартира № 66 · 3D-прогулка"><meta property="og:description" content="Виртуальная прогулка по квартире площадью 71,93 м². Свободное перемещение и семь рендеров интерьера."><meta property="og:image" content="https://skyfreemaan.github.io/apartment-66/assets/room-0.jpg"><link rel="preload" href="assets/rooms-day.webp" as="image" crossorigin><link rel="preload" href="assets/rooms-night.webp" as="image" crossorigin><link rel="icon" href="data:,"><link rel="preload" href="assets/interior-v3.bin" as="fetch" crossorigin><link rel="preload" href="assets/garden.jpg" as="image" crossorigin>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#282722;color:#fff;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;user-select:none;touch-action:none}
@@ -66,22 +66,48 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;strok
 #wait small{font:14px -apple-system,sans-serif;color:#d0c3b0}
 #wait i{display:block;width:130px;height:2px;margin:19px auto;background:linear-gradient(90deg,transparent,#e3c9a2,transparent);background-size:50% 100%;background-repeat:no-repeat;animation:load 1.4s ease-in-out infinite alternate}
 @keyframes load{from{background-position:0 50%}to{background-position:100% 50%}}
+
+#timeBtn,#focusBtn{padding:0 12px}
+#timeBtn[aria-pressed=true]{background:#e8d1ad;color:#3e301e}
+#timeBtn .sun,#timeBtn[aria-pressed=true] .moon{display:none}
+#timeBtn[aria-pressed=true] .sun{display:block}
+#exitFocus{position:fixed;right:18px;top:17px;font-size:13px;opacity:.38;transition:opacity .25s}
+#exitFocus:hover{opacity:1}
+body:not(.immersed) #exitFocus,.immersed :is(#head,#tools,#mapwrap,#menu,#help,#openMap,#guide,#render,#shade){display:none}
+.immersed #stick{opacity:.34}
+.immersed #stick:active{opacity:.96}
+#help .settings{margin-top:9px}
+#help label{gap:16px}
+#help select{font:inherit;background:#f4e7d926;border-radius:9px;padding:4px 7px;border:1px solid #fff4;color:#fff}
+#help option{background:#282722}
+#help .settings h3{margin:8px 0;color:#e3c195;font-weight:500;letter-spacing:1.55px;font-size:11px;text-transform:uppercase}
+#help p{font-size:13px}
+#help{width:min(380px,calc(100vw - 33px))}
+#exitFocus svg{width:16px}
+@media(max-width:850px),(pointer:coarse){#timeBtn span{display:none}#head{max-width:calc(100vw - 151px)}#place{font-size:clamp(18px,5.6vw,25px);text-align:left}#head .small{font-size:9px;letter-spacing:1.1px}#tools{gap:4px}}
+@media(max-width:370px){#head .small{font-size:8px}#place{font-size:17px;gap:6px}#tools{right:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <canvas id="view"></canvas><div id="shade"></div>
 <div id="head"><div class="small">Квартира № 66 &nbsp; / &nbsp; <span id="area"></span> м²</div><button id="place" title="Выбрать комнату"></button></div>
 <div id="tools">
 <button id="roomBtn" class="pill"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM11 3v18M11 14h10M3 9h8"/></svg>Комнаты</button>
-<button id="info" class="pill" title="Управление и инверсия" aria-label="Управление и инверсия">?</button>
+<button id="timeBtn" class="pill" aria-label="Переключить время суток" aria-pressed="false" title="Вечерний свет · L"><svg class="moon" viewBox="0 0 24 24"><path d="M20.5 14.2A9 9 0 0 1 9.8 3.5a9 9 0 1 0 10.7 10.7Z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span id="timeName">Вечер</span></button>
+<button id="focusBtn" class="pill" title="Скрыть панели · H" aria-label="Скрыть панели"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="info" class="pill" title="Управление и инверсия" aria-label="Управление и инверсия">?</button>
 <button id="fs" class="pill" aria-label="Во весь экран"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
 </div>
-<div id="mapwrap"><div class="small">План · 71,93 м² <button id="fold" aria-label="Свернуть план">−</button></div><canvas id="map" width="460" height="460" title="Нажмите на комнату, чтобы перейти"></canvas></div>
+<button class="pill" id="exitFocus" aria-label="Вернуть панели">Панели</button><div id="mapwrap"><div class="small">План · 71,93 м² <button id="fold" aria-label="Свернуть план">−</button></div><canvas id="map" width="460" height="460" title="Нажмите на комнату, чтобы перейти"></canvas></div>
 <button class="pill" id="openMap" hidden>План</button>
 <div id="stick"><div id="knob"></div></div>
-<div id="guide"><b>W A S D</b> Ходьба &nbsp;·&nbsp; Зажмите мышь для обзора &nbsp;·&nbsp; Клик по полу — шаг</div>
+<div id="guide"><b>W A S D</b> Ходьба &nbsp;·&nbsp; Зажмите мышь для обзора &nbsp;·&nbsp; Клик по полу — подойти</div>
 <button class="pill" id="render"><img id="thumb" alt=""><div>Рендер комнаты<small>Открыть на весь экран</small></div></button>
 <div id="menu" hidden></div>
 <div id="help" hidden><h2>Управление</h2>
-<div class="settings">
+<div class="settings"><h3>Прогулка</h3>
+<label>Высота глаз<select id="eyes"><option value="1.42">142 см</option><option value="1.57" selected>157 см</option><option value="1.69">169 см</option></select></label>
+<label>Покачивание при ходьбе<input type="checkbox" id="stride" checked></label>
+<label>Звук шагов<input type="checkbox" id="steps"></label>
+<h3>Направление движения</h3>
 <label>Инверсия по горизонтали<input type="checkbox" id="invX" checked></label>
 <label>Инверсия по вертикали<input type="checkbox" id="invY" checked></label>
 <label>Обратное направление ходьбы<input type="checkbox" id="invMove"></label>
@@ -90,8 +116,8 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;strok
 <p><b>W A S D</b> — шагайте вперёд, вбок и назад. Стрелками ↑ ↓ можно идти, а ← → поворачиваться.</p>
 <p>Зажмите кнопку мыши или проведите пальцем, чтобы осмотреться. Нажмите на свободный участок пола, чтобы подойти к нему.</p>
 <p>На сенсорном экране двигайте круг слева. Для быстрого перехода выберите комнату на плане или в списке.</p>
-<p>Клавиша <b>R</b> открывает рендер, <b>Esc</b> возвращает к прогулке.</p>
+<p><b>H</b> скрывает и возвращает панели. <b>L</b> меняет освещение. <b>R</b> открывает рендер. <b>Esc</b> возвращает к прогулке.</p>
 <p>Размеры стен оценены по плану. Высота потолка 2,7 м. Отделка и вид за окнами условные.</p></div>
 <div id="still" hidden><img id="stillImg" alt=""><div id="stillnav"><button class="pill" id="prev" aria-label="Предыдущий рендер">←</button><span id="caption"></span><button class="pill" id="next" aria-label="Следующий рендер">→</button></div><button id="close" class="pill">✕ &nbsp; К прогулке</button></div>
 <div id="wait"><div>Квартира № 66<i></i><small>Загружаю интерьер…</small></div></div>
-<script src="assets/studio.js"></script></html>
+<script src="assets/walk-v3.js"></script></html>
