@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Квартира № 66 · 3D-прогулка</title><meta name="description" content="Виртуальная прогулка по квартире площадью 71,93 м². Свободное перемещение и семь рендеров интерьера."><meta property="og:title" content="Квартира № 66 · 3D-прогулка"><meta property="og:description" content="Виртуальная прогулка по квартире площадью 71,93 м². Свободное перемещение и семь рендеров интерьера."><meta property="og:image" content="https://skyfreemaan.github.io/apartment-66/assets/room-0.jpg"><link rel="icon" href="data:,"><link rel="preload" href="assets/light.bin" as="fetch" crossorigin><link rel="preload" href="assets/garden.jpg" as="image">
+<title>Квартира № 66 · 3D-прогулка</title><meta name="description" content="Виртуальная прогулка по квартире площадью 71,93 м². Свободное перемещение и семь рендеров интерьера."><meta property="og:title" content="Квартира № 66 · 3D-прогулка"><meta property="og:description" content="Виртуальная прогулка по квартире площадью 71,93 м². Свободное перемещение и семь рендеров интерьера."><meta property="og:image" content="https://skyfreemaan.github.io/apartment-66/assets/room-0.jpg"><link rel="icon" href="data:,"><link rel="preload" href="assets/illumination.bin" as="fetch" crossorigin><link rel="preload" href="assets/garden.jpg" as="image" crossorigin>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#282722;color:#fff;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;user-select:none;touch-action:none}
@@ -50,12 +50,28 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;strok
  #close{top:12px;right:12px}#stillnav{gap:15px}
 }
 @media(max-width:999px){#guide{display:none}}@media(max-height:460px){#mapwrap{bottom:16px;left:142px}#openMap{bottom:26px;left:142px}}@media(max-width:380px){#place{font-size:21px}}
+
+#help label{display:flex;align-items:center;justify-content:space-between;font-size:14px;cursor:pointer;min-height:34px}
+#help h3{margin:14px 0 6px;font-weight:600;font-size:15px}
+#help input{margin:0;width:36px;height:20px;appearance:none;border-radius:20px;background:#ffffff30;box-shadow:inset 0 0 0 1px #fff3;cursor:pointer}
+#help input:checked{background:#cab28c}
+#help input:before{content:"";display:block;width:14px;height:14px;border-radius:50%;margin:3px;background:white;transition:transform .15s}
+#help input:checked:before{transform:translateX(16px);background:#282721}
+#help .settings{border-top:1px solid #fff3;border-bottom:1px solid #fff3;margin-top:12px;padding:8px 0 10px}
+#help .settings p{font-size:12px;margin:6px 0 0;opacity:.88}
+#help{width:min(355px,calc(100vw - 42px))}
+#shade{background:radial-gradient(ellipse at center,transparent 46%,#311f0d26),linear-gradient(180deg,#271e1670,transparent 21%,transparent 77%,#1d150f52)}
+#info{font-size:16px}
+#wait{background:radial-gradient(ellipse at 50% 30%,#443e31,#211f1a);font:28px Georgia,serif}
+#wait small{font:14px -apple-system,sans-serif;color:#d0c3b0}
+#wait i{display:block;width:130px;height:2px;margin:19px auto;background:linear-gradient(90deg,transparent,#e3c9a2,transparent);background-size:50% 100%;background-repeat:no-repeat;animation:load 1.4s ease-in-out infinite alternate}
+@keyframes load{from{background-position:0 50%}to{background-position:100% 50%}}
 </style>
 <canvas id="view"></canvas><div id="shade"></div>
 <div id="head"><div class="small">Квартира № 66 &nbsp; / &nbsp; <span id="area"></span> м²</div><button id="place" title="Выбрать комнату"></button></div>
 <div id="tools">
 <button id="roomBtn" class="pill"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM11 3v18M11 14h10M3 9h8"/></svg>Комнаты</button>
-<button id="info" class="pill" aria-label="Управление">?</button>
+<button id="info" class="pill" title="Управление и инверсия" aria-label="Управление и инверсия">?</button>
 <button id="fs" class="pill" aria-label="Во весь экран"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
 </div>
 <div id="mapwrap"><div class="small">План · 71,93 м² <button id="fold" aria-label="Свернуть план">−</button></div><canvas id="map" width="460" height="460" title="Нажмите на комнату, чтобы перейти"></canvas></div>
@@ -64,12 +80,18 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;strok
 <div id="guide"><b>W A S D</b> Ходьба &nbsp;·&nbsp; Зажмите мышь для обзора &nbsp;·&nbsp; Клик по полу — шаг</div>
 <button class="pill" id="render"><img id="thumb" alt=""><div>Рендер комнаты<small>Открыть на весь экран</small></div></button>
 <div id="menu" hidden></div>
-<div id="help" hidden><h2>Как гулять</h2>
+<div id="help" hidden><h2>Управление</h2>
+<div class="settings">
+<label>Инверсия по горизонтали<input type="checkbox" id="invX" checked></label>
+<label>Инверсия по вертикали<input type="checkbox" id="invY" checked></label>
+<label>Обратное направление ходьбы<input type="checkbox" id="invMove"></label>
+<p id="dirText"></p>
+</div>
 <p><b>W A S D</b> — шагайте вперёд, вбок и назад. Стрелками ↑ ↓ можно идти, а ← → поворачиваться.</p>
 <p>Зажмите кнопку мыши или проведите пальцем, чтобы осмотреться. Нажмите на свободный участок пола, чтобы подойти к нему.</p>
 <p>На сенсорном экране двигайте круг слева. Для быстрого перехода выберите комнату на плане или в списке.</p>
 <p>Клавиша <b>R</b> открывает рендер, <b>Esc</b> возвращает к прогулке.</p>
 <p>Размеры стен оценены по плану. Высота потолка 2,7 м. Отделка и вид за окнами условные.</p></div>
 <div id="still" hidden><img id="stillImg" alt=""><div id="stillnav"><button class="pill" id="prev" aria-label="Предыдущий рендер">←</button><span id="caption"></span><button class="pill" id="next" aria-label="Следующий рендер">→</button></div><button id="close" class="pill">✕ &nbsp; К прогулке</button></div>
-<div id="wait">Квартира № 66<br>Загружаю интерьер…</div>
-<script src="assets/tour.js"></script></html>
+<div id="wait"><div>Квартира № 66<i></i><small>Загружаю интерьер…</small></div></div>
+<script src="assets/studio.js"></script></html>
